@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface2: #22263a;
+            --border: #2e3248;
+            --accent: #6c63ff;
+            --accent2: #00d4aa;
+            --red: #ff5c5c;
+            --yellow: #ffb547;
+            --text: #e8eaf6;
+            --muted: #7b82a8;
+            --get: #00d4aa;
+            --post: #6c63ff;
+            --put: #ffb547;
+            --delete: #ff5c5c;
+        }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ---- Header ---- */
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-dot {
+            width: 8px; height: 8px;
+            background: var(--accent2);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent2);
+        }
+
+        /* ---- Tabs ---- */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--surface);
+            padding: 0 40px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 14px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--muted);
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .tab:hover { color: var(--text); }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        /* ---- Page Content ---- */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+
+        /* ---- Card ---- */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            margin-bottom: 18px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card h2::before {
+            content: '';
+            width: 3px; height: 16px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* ---- Form ---- */
+        .form-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .form-row input {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text);
+            font-family: 'Sora', sans-serif;
+            transition: border 0.2s;
+        }
+
+        .form-row input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-row input::placeholder { color: var(--muted); }
+
+        /* ---- Buttons ---- */
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Sora', sans-serif;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        button:hover { opacity: 0.85; }
+        button:active { transform: scale(0.97); }
+
+        .btn-add    { background: var(--accent2); color: #0f1117; margin-top: 12px; }
+        .btn-delete { background: var(--red);    color: white;   padding: 5px 12px; font-size: 12px; }
+        .btn-edit   { background: var(--accent);  color: white;   padding: 5px 12px; font-size: 12px; }
+        .btn-save   { background: var(--accent2); color: #0f1117; padding: 5px 12px; font-size: 12px; }
+        .btn-cancel { background: var(--surface2); color: var(--muted); padding: 5px 12px; font-size: 12px; border: 1px solid var(--border); }
+
+        /* ---- Table ---- */
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+        th {
+            background: var(--surface2);
+            color: var(--muted);
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: var(--surface2); }
+
+        td input {
+            width: 100%;
+            padding: 6px 10px;
+            background: var(--bg);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 13px;
+            font-family: 'Sora', sans-serif;
+        }
+
+        .id-cell { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+        .avg-dept  { color: var(--text); font-weight: 600; }
+        .avg-value { color: var(--accent2); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+        /* ---- Message ---- */
+        #message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .msg-success { background: rgba(0,212,170,0.12); color: var(--accent2); border: 1px solid rgba(0,212,170,0.3); display: block !important; }
+        .msg-error   { background: rgba(255,92,92,0.12);  color: var(--red);     border: 1px solid rgba(255,92,92,0.3);  display: block !important; }
+
+        /* ====================
+           API DOCS PAGE
+        ==================== */
+        .api-header {
+            margin-bottom: 28px;
+        }
+
+        .api-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .api-header p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .base-url-box {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--accent2);
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .base-url-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* Endpoint Card */
+        .endpoint-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 20px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .endpoint-header:hover { background: var(--surface2); }
+
+        .method-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .method-GET    { background: rgba(0,212,170,0.15); color: var(--get);    border: 1px solid rgba(0,212,170,0.3); }
+        .method-POST   { background: rgba(108,99,255,0.15); color: var(--post);  border: 1px solid rgba(108,99,255,0.3); }
+        .method-PUT    { background: rgba(255,181,71,0.15); color: var(--put);   border: 1px solid rgba(255,181,71,0.3); }
+        .method-DELETE { background: rgba(255,92,92,0.15);  color: var(--delete);border: 1px solid rgba(255,92,92,0.3); }
+
+        .endpoint-path {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--text);
+            flex: 1;
+        }
+
+        .endpoint-desc {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .chevron {
+            color: var(--muted);
+            font-size: 12px;
+            transition: transform 0.2s;
+        }
+
+        .endpoint-card.open .chevron { transform: rotate(180deg); }
+
+        /* Endpoint Body */
+        .endpoint-body {
+            display: none;
+            padding: 0 20px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .endpoint-card.open .endpoint-body { display: block; }
+
+        .doc-section {
+            margin-top: 16px;
+        }
+
+        .doc-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #c8d3f5;
+            line-height: 1.8;
+            white-space: pre;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            cursor: pointer;
+            font-family: 'Sora', sans-serif;
+        }
+
+        .copy-btn:hover { color: var(--text); }
+
+        .param-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .param-table th {
+            background: var(--bg);
+            color: var(--muted);
+            padding: 8px 12px;
+            text-align: left;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .param-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            font-size: 12px;
+        }
+        .param-table tr:last-child td { border-bottom: none; }
+
+        .param-name { font-family: 'JetBrains Mono', monospace; color: var(--accent2); }
+        .param-type { font-family: 'JetBrains Mono', monospace; color: var(--yellow); font-size: 11px; }
+        .required-badge { background: rgba(255,92,92,0.15); color: var(--red); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+        .optional-badge { background: rgba(123,130,168,0.15); color: var(--muted); padding: 2px 6px; border-radius: 4px; font-size: 10px; }
+
+        .response-ok   { color: var(--accent2); }
+        .response-err  { color: var(--red); }
+
+        /* JSON syntax colors */
+        .json-key    { color: #82aaff; }
+        .json-str    { color: #c3e88d; }
+        .json-num    { color: #f78c6c; }
+        .json-bool   { color: #ff5c5c; }
+
+        .section-divider {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin: 28px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-dot"></div>
+        Employee Management System
+    </div>
+</header>
+
+<!-- Tabs -->
+<div class="tabs">
+    <div class="tab active" onclick="switchTab('dashboard')">Dashboard</div>
+    <div class="tab" onclick="switchTab('api-docs')">API Docs</div>
+</div>
+
+<!-- ===================== DASHBOARD PAGE ===================== -->
+<div id="page-dashboard" class="page active">
+    <div class="container">
+
+        <div id="message"></div>
+
+        <div class="card">
+            <h2>Add New Employee</h2>
+            <div class="form-row">
+                <input type="text"   id="name"       placeholder="Name">
+                <input type="email"  id="email"      placeholder="Email">
+                <input type="text"   id="department" placeholder="Department">
+                <input type="number" id="salary"     placeholder="Salary">
+            </div>
+            <button class="btn-add" onclick="addEmployee()">+ Add Employee</button>
+        </div>
+
+        <div class="card">
+            <h2>All Employees</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Email</th>
+                        <th>Department</th><th>Salary</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="employee-table-body"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Average Salary by Department</h2>
+            <table>
+                <thead>
+                    <tr><th>Department</th><th>Average Salary</th></tr>
+                </thead>
+                <tbody id="avg-salary-body"></tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<!-- ===================== API DOCS PAGE ===================== -->
+<div id="page-api-docs" class="page">
+    <div class="container">
+
+        <div class="api-header">
+            <h1>API Reference</h1>
+            <p>All endpoints follow REST conventions. Request and response bodies are JSON.</p>
+        </div>
+
+        <div class="base-url-box">
+            <span class="base-url-label">Base URL</span>
+            http://127.0.0.1:5000
+        </div>
+
+        <!-- EMPLOYEES SECTION -->
+        <div class="section-divider">Employees</div>
+
+        <!-- GET /employees -->
+        <div class="endpoint-card" onclick="toggleEndpoint(this)">
+            <div class="endpoint-header">
+                <span class="method-badge method-GET">GET</span>
+                <span class="endpoint-path">/employees</span>
+                <span class="endpoint-desc">List all employees</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="doc-section">
+                    <div class="doc-label">Description</div>
+                    <p style="font-size:13px; color:var(--muted);">Fetches all employee records from the database, sorted by ID in ascending order.</p>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Request</div>
+                    <div class="code-block">No request body required.</div>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Response — 200 OK</div>
+                    <div class="code-block" id="cb1"><button class="copy-btn" onclick="copyCode(event,'cb1')">Copy</button>[
+  {
+    <span class="json-key">"id"</span>:         <span class="json-num">1</span>,
+    <span class="json-key">"name"</span>:       <span class="json-str">"Alice Johnson"</span>,
+    <span class="json-key">"email"</span>:      <span class="json-str">"alice@company.com"</span>,
+    <span class="json-key">"department"</span>: <span class="json-str">"Engineering"</span>,
+    <span class="json-key">"salary"</span>:     <span class="json-num">75000.00</span>
+  },
+  ...
+]</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST /employees -->
+        <div class="endpoint-card" onclick="toggleEndpoint(this)">
+            <div class="endpoint-header">
+                <span class="method-badge method-POST">POST</span>
+                <span class="endpoint-path">/employees</span>
+                <span class="endpoint-desc">Add a new employee</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="doc-section">
+                    <div class="doc-label">Description</div>
+                    <p style="font-size:13px; color:var(--muted);">Creates a new employee record. The ID is auto-generated by the database.</p>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Request Payload</div>
+                    <div class="code-block" id="cb2"><button class="copy-btn" onclick="copyCode(event,'cb2')">Copy</button>{
+  <span class="json-key">"name"</span>:       <span class="json-str">"Alice Johnson"</span>,
+  <span class="json-key">"email"</span>:      <span class="json-str">"alice@company.com"</span>,
+  <span class="json-key">"department"</span>: <span class="json-str">"Engineering"</span>,
+  <span class="json-key">"salary"</span>:     <span class="json-num">75000</span>
+}</div>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Parameters</div>
+                    <table class="param-table">
+                        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td class="param-name">name</td><td class="param-type">string</td><td><span class="required-badge">Required</span></td><td style="color:var(--muted)">Full name of the employee</td></tr>
+                            <tr><td class="param-name">email</td><td class="param-type">string</td><td><span class="required-badge">Required</span></td><td style="color:var(--muted)">Unique email address</td></tr>
+                            <tr><td class="param-name">department</td><td class="param-type">string</td><td><span class="required-badge">Required</span></td><td style="color:var(--muted)">Department name</td></tr>
+                            <tr><td class="param-name">salary</td><td class="param-type">number</td><td><span class="required-badge">Required</span></td><td style="color:var(--muted)">Salary amount</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Response — 200 OK</div>
+                    <div class="code-block">{ <span class="json-key">"message"</span>: <span class="json-str">"Employee added successfully"</span> }</div>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Response — Error</div>
+                    <div class="code-block">{ <span class="json-key">"error"</span>: <span class="json-str">"UNIQUE constraint failed: employees.email"</span> }</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PUT /employees/<id> -->
+        <div class="endpoint-card" onclick="toggleEndpoint(this)">
+            <div class="endpoint-header">
+                <span class="method-badge method-PUT">PUT</span>
+                <span class="endpoint-path">/employees/&#123;id&#125;</span>
+                <span class="endpoint-desc">Update an employee field</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="doc-section">
+                    <div class="doc-label">Description</div>
+                    <p style="font-size:13px; color:var(--muted);">Updates a single field of an employee record. The <code style="font-family:JetBrains Mono;color:var(--accent2)">id</code> field cannot be updated.</p>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">URL Parameter</div>
+                    <table class="param-table">
+                        <thead><tr><th>Param</th><th>Type</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td class="param-name">id</td><td class="param-type">integer</td><td style="color:var(--muted)">ID of the employee to update</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Request Payload</div>
+                    <div class="code-block" id="cb3"><button class="copy-btn" onclick="copyCode(event,'cb3')">Copy</button>{
+  <span class="json-key">"field"</span>: <span class="json-str">"salary"</span>,
+  <span class="json-key">"value"</span>: <span class="json-str">"90000"</span>
+}</div>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Parameters</div>
+                    <table class="param-table">
+                        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td class="param-name">field</td><td class="param-type">string</td><td><span class="required-badge">Required</span></td><td style="color:var(--muted)">Field to update: <code style="font-family:JetBrains Mono;color:var(--accent2)">name</code>, <code style="font-family:JetBrains Mono;color:var(--accent2)">email</code>, <code style="font-family:JetBrains Mono;color:var(--accent2)">department</code>, <code style="font-family:JetBrains Mono;color:var(--accent2)">salary</code></td></tr>
+                            <tr><td class="param-name">value</td><td class="param-type">string</td><td><span class="required-badge">Required</span></td><td style="color:var(--muted)">New value for the field</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Response — 200 OK</div>
+                    <div class="code-block">{ <span class="json-key">"message"</span>: <span class="json-str">"Employee updated successfully"</span> }</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DELETE /employees/<id> -->
+        <div class="endpoint-card" onclick="toggleEndpoint(this)">
+            <div class="endpoint-header">
+                <span class="method-badge method-DELETE">DELETE</span>
+                <span class="endpoint-path">/employees/&#123;id&#125;</span>
+                <span class="endpoint-desc">Delete an employee</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="doc-section">
+                    <div class="doc-label">Description</div>
+                    <p style="font-size:13px; color:var(--muted);">Permanently removes an employee record from the database using their ID.</p>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">URL Parameter</div>
+                    <table class="param-table">
+                        <thead><tr><th>Param</th><th>Type</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td class="param-name">id</td><td class="param-type">integer</td><td style="color:var(--muted)">ID of the employee to delete</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Request</div>
+                    <div class="code-block">No request body required.</div>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Response — 200 OK</div>
+                    <div class="code-block">{ <span class="json-key">"message"</span>: <span class="json-str">"Employee deleted successfully"</span> }</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYTICS SECTION -->
+        <div class="section-divider">Analytics</div>
+
+        <!-- GET /employees/avg-salary -->
+        <div class="endpoint-card" onclick="toggleEndpoint(this)">
+            <div class="endpoint-header">
+                <span class="method-badge method-GET">GET</span>
+                <span class="endpoint-path">/employees/avg-salary</span>
+                <span class="endpoint-desc">Average salary by department</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="doc-section">
+                    <div class="doc-label">Description</div>
+                    <p style="font-size:13px; color:var(--muted);">Returns the average salary for each department, rounded to 2 decimal places.</p>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Request</div>
+                    <div class="code-block">No request body required.</div>
+                </div>
+                <div class="doc-section">
+                    <div class="doc-label">Response — 200 OK</div>
+                    <div class="code-block" id="cb5"><button class="copy-btn" onclick="copyCode(event,'cb5')">Copy</button>[
+  {
+    <span class="json-key">"department"</span>:  <span class="json-str">"Engineering"</span>,
+    <span class="json-key">"avg_salary"</span>:  <span class="json-num">77500.00</span>
+  },
+  {
+    <span class="json-key">"department"</span>:  <span class="json-str">"Marketing"</span>,
+    <span class="json-key">"avg_salary"</span>:  <span class="json-num">55000.00</span>
+  }
+]</div>
+                </div>
+            </div>
+        </div>
+
+        <br>
+    </div>
+</div>
+
+<script>
+
+    // ---- Tab switching ----
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+        event.target.classList.add('active')
+        document.getElementById('page-' + tab).classList.add('active')
+    }
+
+    // ---- Toggle endpoint card ----
+    function toggleEndpoint(card) {
+        card.classList.toggle('open')
+    }
+
+    // ---- Copy code ----
+    function copyCode(event, id) {
+        event.stopPropagation()
+        const block = document.getElementById(id)
+        const text = block.innerText.replace('Copy', '').trim()
+        navigator.clipboard.writeText(text)
+        event.target.textContent = 'Copied!'
+        setTimeout(() => event.target.textContent = 'Copy', 2000)
+    }
+
+    // ---- Dashboard functions ----
+    function showMessage(text, type) {
+        const box = document.getElementById("message")
+        box.textContent = text
+        box.className = type === "success" ? "msg-success" : "msg-error"
+        setTimeout(() => { box.style.display = "none" }, 3000)
+    }
+
+    async function loadEmployees() {
+        const response = await fetch("/employees")
+        const employees = await response.json()
+
+        const tbody = document.getElementById("employee-table-body")
+        tbody.innerHTML = ""
+
+        employees.forEach(emp => {
+            tbody.innerHTML += `
+                <tr id="row-${emp.id}">
+                    <td class="id-cell">#${emp.id}</td>
+                    <td><span id="name-${emp.id}">${emp.name}</span></td>
+                    <td><span id="email-${emp.id}">${emp.email}</span></td>
+                    <td><span id="department-${emp.id}">${emp.department}</span></td>
+                    <td><span id="salary-${emp.id}">${emp.salary}</span></td>
+                    <td style="display:flex;gap:6px;">
+                        <button class="btn-edit" onclick="editRow(${emp.id})">Edit</button>
+                        <button class="btn-delete" onclick="deleteEmployee(${emp.id})">Delete</button>
+                    </td>
+                </tr>
+            `
+        })
+
+        loadAvgSalary()
+    }
+
+    async function addEmployee() {
+        const name       = document.getElementById("name").value.trim()
+        const email      = document.getElementById("email").value.trim()
+        const department = document.getElementById("department").value.trim()
+        const salary     = document.getElementById("salary").value.trim()
+
+        if (!name || !email || !department || !salary) {
+            showMessage("Please fill in all fields.", "error")
+            return
+        }
+
+        const response = await fetch("/employees", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, department, salary: parseFloat(salary) })
+        })
+
+        const result = await response.json()
+
+        if (result.error) {
+            showMessage(result.error, "error")
+        } else {
+            showMessage("Employee added successfully!", "success")
+            document.getElementById("name").value       = ""
+            document.getElementById("email").value      = ""
+            document.getElementById("department").value = ""
+            document.getElementById("salary").value     = ""
+            loadEmployees()
+        }
+    }
+
+    function editRow(id) {
+        const fields = ["name", "email", "department", "salary"]
+        fields.forEach(field => {
+            const cell = document.getElementById(`${field}-${id}`)
+            cell.innerHTML = `<input id="input-${field}-${id}" value="${cell.textContent}">`
+        })
+        const actionsCell = document.querySelector(`#row-${id} td:last-child`)
+        actionsCell.innerHTML = `
+            <button class="btn-save" onclick="saveEmployee(${id})">Save</button>
+            <button class="btn-cancel" onclick="loadEmployees()">Cancel</button>
+        `
+    }
+
+    async function saveEmployee(id) {
+        const fields = ["name", "email", "department", "salary"]
+        for (const field of fields) {
+            const value = document.getElementById(`input-${field}-${id}`).value.trim()
+            await fetch(`/employees/${id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ field, value })
+            })
+        }
+        showMessage("Employee updated!", "success")
+        loadEmployees()
+    }
+
+    async function deleteEmployee(id) {
+        if (!confirm("Are you sure you want to delete this employee?")) return
+        const response = await fetch(`/employees/${id}`, { method: "DELETE" })
+        const result = await response.json()
+        if (result.error) {
+            showMessage(result.error, "error")
+        } else {
+            showMessage("Employee deleted!", "success")
+            loadEmployees()
+        }
+    }
+
+    async function loadAvgSalary() {
+        const response = await fetch("/employees/avg-salary")
+        const data = await response.json()
+        const tbody = document.getElementById("avg-salary-body")
+        tbody.innerHTML = ""
+        data.forEach(row => {
+            tbody.innerHTML += `
+                <tr>
+                    <td class="avg-dept">${row.department}</td>
+                    <td class="avg-value">$${row.avg_salary}</td>
+                </tr>
+            `
+        })
+    }
+
+    loadEmployees()
+</script>
+</body>
+</html>
